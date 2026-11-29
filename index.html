@@ -385,6 +385,31 @@ input[type=range]{accent-color:var(--accent);min-width:0}
 .cfgbody{padding:2px 18px 18px;display:grid;gap:20px}
 .cfgbody .cfgblock{margin:0}
 
+
+.box+.box,.pagehead+.box{margin-top:26px}
+.barr{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.barr .btn{padding:7px 16px}
+.topbar{gap:10px}
+.prof-r:empty{display:none}
+@media (max-width:760px){.prof-r{justify-self:center;width:100%;max-width:320px}}
+.pgprev{float:right;width:34px;height:46px;margin-left:12px;border-radius:2px 6px 6px 2px;background:var(--pg);box-shadow:inset 3px 0 0 rgba(0,0,0,.25),0 2px 6px rgba(0,0,0,.3)}
+
+/* livros: capa em pé, folhas aparecem ao inclinar */
+.bookwrap{position:relative;width:62%;perspective:900px;filter:drop-shadow(0 10px 8px var(--shadow));transition:filter .4s ease}
+.book{--T:15px;position:relative;aspect-ratio:2/3;transform-style:preserve-3d;transform-origin:30% 50%;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.book .bf{position:absolute;inset:0;transform:translateZ(calc(var(--T) / 2));border-radius:2px 8px 8px 2px;overflow:hidden;background:var(--line)}
+.book .bf img,.book .bf .ph{width:100%;height:100%;object-fit:cover;display:block}
+.book .bf::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.35) 0,rgba(255,255,255,.22) 3%,rgba(0,0,0,.12) 5%,transparent 9%)}
+.book .bp{position:absolute;top:1.2%;height:97.6%;width:var(--T);left:calc(100% - var(--T) / 2);transform:rotateY(90deg);
+  background:repeating-linear-gradient(90deg,var(--pg,#eee) 0 1.4px,color-mix(in srgb,var(--pg,#eee) 68%,#000) 1.4px 2.5px);box-shadow:inset 0 0 6px rgba(0,0,0,.35)}
+.book .bk{position:absolute;inset:0;transform:translateZ(calc(var(--T) / -2));background:color-mix(in srgb,var(--pg,#eee) 55%,#000);border-radius:2px 8px 8px 2px}
+.card:hover .book,.card:focus-visible .book{transform:rotateY(-32deg) scale(1.08)}
+.card:hover .bookwrap,.card:focus-visible .bookwrap{filter:drop-shadow(0 18px 14px var(--shadow))}
+.album-cover .bookwrap{width:min(68%,300px)}
+.album-cover .book{--T:26px;transform:rotateY(-24deg)}
+.album-cover:hover .book{transform:rotateY(-32deg) scale(1.04)}
+@media (prefers-reduced-motion:reduce){.card:hover .book{transform:none}}
+
 /* variação de fonte dos títulos (vem depois de todas as regras com "font:") */
 h1,h2,.tag,.rating .num,.sval,.ph,.stat b,.avatar{font-variation-settings:var(--dvar)}
 
@@ -414,7 +439,7 @@ h1,h2,.tag,.rating .num,.sval,.ph,.stat b,.avatar{font-variation-settings:var(--
   <button class="navbtn" id="cfgBtn" data-act="cfg" type="button" title="Configurações" aria-label="Configurações"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="nav-l">Configurações</span></button>
 </aside>
 <div class="content">
-  <div class="topbar"><button class="btn primary" id="addBtn" data-act="add" type="button">Adicionar</button></div>
+  <div class="topbar"><button class="btn primary" id="addBtn" data-act="add" type="button">+ Álbum</button><button class="btn primary" id="addBookBtn" data-act="addbook" type="button">+ Livro</button></div>
   <main id="view"></main>
 </div>
 </div>
@@ -427,15 +452,16 @@ h1,h2,.tag,.rating .num,.sval,.ph,.stat b,.avatar{font-variation-settings:var(--
 (function(){
 "use strict";
 
-var DEFAULTS={ver:4,name:"Claviatura",theme:"system",font:"whimsy",accent:"auto",custom:null,stars:"cover",sInt:100,sLit:0,size:"m",vinyl:null,bgC:null,doodle:true,doodleC:null,doodleO:10,profile:{name:"",bio:"",avatar:null,banner:null}};
+var DEFAULTS={ver:4,name:"Claviatura",theme:"system",font:"whimsy",accent:"auto",custom:null,stars:"cover",sInt:100,sLit:0,size:"m",vinyl:null,bgC:null,doodle:true,doodleC:null,doodleO:10,pages:null,profile:{name:"",bio:"",avatar:null,banner:null,avSize:108,bnH:170}};
 var SIZES={s:130,m:170,l:230};
 var GOLD={h:44,s:92,l:56};
+var PAPER={h:42,s:45,l:88};
 var PALETTE=[[0,78],[16,82],[32,88],[45,92],[70,70],[100,55],[140,55],[165,62],[190,72],[215,74],[240,62],[265,58],[290,52],[320,66],[345,76],[220,10],[30,14],[0,0]];
 
 var albums=[],cfg=Object.assign({},DEFAULTS);
 var loaded=false,memMode=false,idb=null;
 var view="acervo",albumId=null,sortKey="recent";
-var S={q:"",min:0,decade:""};
+var S={q:"",min:0,decade:"",kind:""};
 var lastFocus=null,toastTimer=null,coverOk=new Map();
 
 var $=function(s,r){return (r||document).querySelector(s)};
@@ -517,8 +543,9 @@ function normAlbum(id,d){
   return {
     id:id,
     title:String(d.title||"Sem título"),
-    artist:String(d.artist||"Artista desconhecido"),
-    year:d.year==null?null:numIn(d.year,1900,2100),
+    kind:d.kind==="book"?"book":"album",
+    artist:String(d.artist||(d.kind==="book"?"Autor desconhecido":"Artista desconhecido")),
+    year:d.year==null?null:numIn(d.year,d.kind==="book"?1000:1900,2100),
     genres:Array.isArray(d.genres)?d.genres.map(String).slice(0,8):[],
     stars:st,
     review:String(d.review||""),
@@ -615,12 +642,13 @@ function readImage(file){
     fr.onerror=rej;fr.readAsDataURL(file);
   });
 }
-function processCover(file){
+function processCover(file,portrait){
   return readImage(file).then(function(img){
-    var S2=360,c=document.createElement("canvas");c.width=c.height=S2;
-    var ctx=c.getContext("2d"),m=Math.min(img.naturalWidth,img.naturalHeight);
-    ctx.fillStyle="#222";ctx.fillRect(0,0,S2,S2);
-    ctx.drawImage(img,(img.naturalWidth-m)/2,(img.naturalHeight-m)/2,m,m,0,0,S2,S2);
+    var W=portrait?300:360,H=portrait?450:360,c=document.createElement("canvas");c.width=W;c.height=H;
+    var ctx=c.getContext("2d");
+    ctx.fillStyle="#222";ctx.fillRect(0,0,W,H);
+    var sc=Math.max(W/img.naturalWidth,H/img.naturalHeight),sw=W/sc,sh=H/sc;
+    ctx.drawImage(img,(img.naturalWidth-sw)/2,(img.naturalHeight-sh)/2,sw,sh,0,0,W,H);
     var pal=paletteFromCanvas(c);
     return {cover:c.toDataURL("image/jpeg",.8),h:pal.h,sn:pal.sn,as:pal.as,sc:pal.sc};
   });
@@ -724,7 +752,9 @@ function buildPicker(host,val,cb){
 function hslCss(c){return "hsl("+c.h+" "+c.s+"% "+c.l+"%)"}
 function isDark(){return cfg.theme==="dark"||(cfg.theme!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)}
 function vinylColor(a){return a.vc||cfg.vinyl||{h:paletteOf(a).h,s:68,l:60}}
-function cardVars(a){return "--ch:"+paletteOf(a).h+";--vc:"+hslCss(vinylColor(a))}
+function pageColor(a){return a.vc||cfg.pages||PAPER}
+function cardVars(a){return "--ch:"+paletteOf(a).h+";"+(a.kind==="book"?"--pg:"+hslCss(pageColor(a)):"--vc:"+hslCss(vinylColor(a)))}
+function ofKind(list,k){return list.filter(function(a){return a.kind===k})}
 function R(){return albums.filter(function(a){return !a.wish})}
 function wishes(){return albums.filter(function(a){return a.wish})}
 function applyLook(){
@@ -809,7 +839,7 @@ function searchMB(t,ar,signal){
         id:g.id,title:String(g.title||""),
         artist:(g["artist-credit"]||[]).map(function(c){return (c.name||(c.artist&&c.artist.name)||"")+(c.joinphrase||"")}).join("").trim(),
         year:(g["first-release-date"]||"").slice(0,4),
-        extra:sec.join(", ")
+        extra:sec.join(", "),img:"https://coverartarchive.org/release-group/"+g.id+"/front-250"
       };
     });
   });
@@ -821,16 +851,54 @@ function fetchCover(id){
   }).then(processCover);
 }
 
+/* ---------- Google Livros: busca rápida e ampla, com capa pela própria API ---------- */
+function safeImg(u){u=String(u).replace(/^http:/,"https:").replace(/&edge=curl/,"");return /^https:\/\/books\.google\.com\//.test(u)?u:""}
+function searchBooks(t,ar,signal){
+  var words=function(s){return String(s||"").trim().split(/\s+/).filter(Boolean)};
+  var q=words(t).concat(words(ar).map(function(w){return "inauthor:"+w})).join(" ");
+  var url="https://www.googleapis.com/books/v1/volumes?q="+encodeURIComponent(q)+"&printType=books&maxResults=14&fields="+encodeURIComponent("items(id,volumeInfo(title,authors,publishedDate,imageLinks,industryIdentifiers))");
+  return fetch(url,{signal:signal}).then(function(r){
+    if(r.status===429||r.status===503)throw new Error("O Google Livros está ocupado. Continue digitando que a busca tenta de novo.");
+    if(!r.ok)throw new Error("O Google Livros não respondeu. Preencha manualmente.");
+    return r.json();
+  },function(err){
+    if(err&&err.name==="AbortError")throw err;
+    throw new Error("Sem conexão com o Google Livros. Preencha manualmente.");
+  }).then(function(d){
+    var seen={};
+    return (d.items||[]).filter(function(it){return it&&it.id&&it.volumeInfo&&it.volumeInfo.title}).map(function(it){
+      var v=it.volumeInfo,im=v.imageLinks||{},ids=v.industryIdentifiers||[];
+      var isbn=(ids.filter(function(x){return x.type==="ISBN_13"})[0]||ids[0]||{}).identifier||"";
+      return {id:String(it.id).replace(/[^A-Za-z0-9_-]/g,""),title:String(v.title),artist:(v.authors||[]).join(", "),
+        year:String(v.publishedDate||"").slice(0,4),extra:"",img:safeImg(im.thumbnail||im.smallThumbnail||""),isbn:String(isbn).replace(/[^0-9Xx]/g,"")};
+    }).filter(function(r){var k=norm(r.title+"|"+r.artist);if(seen[k])return false;seen[k]=1;return true}).slice(0,8);
+  });
+}
+/* tenta a capa do Google Livros e, se o navegador bloquear, a do Open Library pelo ISBN */
+function fetchBookCover(r){
+  var urls=[];
+  if(r.img){urls.push(r.img.replace(/zoom=\d/,"zoom=2"));urls.push(r.img)}
+  if(r.isbn)urls.push("https://covers.openlibrary.org/b/isbn/"+r.isbn+"-L.jpg?default=false");
+  var i=0;
+  function next(){
+    if(i>=urls.length)return Promise.reject(new Error("sem capa"));
+    return fetch(urls[i++]).then(function(x){if(!x.ok)throw 0;return x.blob()}).then(function(b){if(b.size<2500)throw 0;return processCover(b,true)}).catch(next);
+  }
+  return next();
+}
+
 /* ---------- peças de interface ---------- */
 function coverHTML(a){
   if(a.cover)return '<img src="'+a.cover+'" alt="" loading="lazy">';
   var p=paletteOf(a);
   return '<div class="ph" style="--ph:'+p.h+'" aria-hidden="true"><span>'+esc(initials(a.title))+'</span></div>';
 }
+function bookHTML(inner){return '<div class="bookwrap"><div class="book"><span class="bk"></span><span class="bp"></span><div class="bf">'+inner+'</div></div></div>'}
+function visualHTML(a){return a.kind==="book"?bookHTML(coverHTML(a)):sleeveHTML(coverHTML(a))}
 function sleeveHTML(inner){return '<div class="sleeve"><span class="vinyl" aria-hidden="true"></span><div class="cover">'+inner+'</div></div>'}
 function card(a){
   var p=paletteOf(a);
-  return '<a class="card" href="#album-'+a.id+'" style="'+cardVars(a)+'">'+sleeveHTML(coverHTML(a))+
+  return '<a class="card'+(a.kind==="book"?" isbook":"")+'" href="#album-'+a.id+'" style="'+cardVars(a)+'">'+visualHTML(a)+
     '<div class="cm"><strong>'+esc(a.title)+'</strong><span>'+esc(a.artist)+(a.year?" · "+a.year:"")+'</span>'+starsHTML(a.stars,a)+'</div></a>';
 }
 function stateNote(){return loaded?"":'<p class="note">Carregando seu acervo…</p>'}
@@ -841,8 +909,8 @@ function storageNote(){
 function emptyHTML(){
   return '<section class="empty"><div class="ghost" aria-hidden="true">'+sleeveHTML('<div class="ph" style="--ph:250"><span>Aa</span></div>')+
     '<div class="cm"><strong>Título do álbum</strong><span>Artista · 2024</span>'+starsHTML(4.5,null)+'</div><em>exemplo</em></div>'+
-    '<div><h1>Seu acervo começa aqui</h1><p>Adicione um álbum, escolha a capa e dê de 0 a 5 estrelas. As cores da página e das estrelas passam a acompanhar a capa de cada disco.</p>'+
-    '<button class="btn primary" type="button" data-act="add">Adicionar o primeiro álbum</button></div></section>'+storageNote();
+    '<div><h1>Seu acervo começa aqui</h1><p>Adicione álbuns e livros, escolha a capa e dê de 0 a 5 estrelas. As cores da página e das estrelas passam a acompanhar a capa de cada item.</p>'+
+    '<div class="rowbtns" style="margin-top:0"><button class="btn primary" type="button" data-act="add">Adicionar um álbum</button><button class="btn primary" type="button" data-act="addbook">Adicionar um livro</button></div></div></section>'+storageNote();
 }
 
 var SORTS={
@@ -851,52 +919,59 @@ var SORTS={
   artist:function(a,b){return a.artist.localeCompare(b.artist,"pt-BR")||((a.year||0)-(b.year||0))},
   year:function(a,b){return (b.year||0)-(a.year||0)||a.title.localeCompare(b.title,"pt-BR")}
 };
+var CAT={album:{many:"Álbuns",one:"álbum",ones:"álbuns",add:"add",lab:"+ Álbum",doneW:"ouvidos"},book:{many:"Livros",one:"livro",ones:"livros",add:"addbook",lab:"+ Livro",doneW:"lidos"}};
+function sortOpts(){
+  return [["recent","Mais recentes"],["score","Mais estrelas"],["artist","Artista ou autor (A–Z)"],["year","Ano de lançamento"]].map(function(o){
+    return '<option value="'+o[0]+'"'+(o[0]===sortKey?" selected":"")+'>'+o[1]+'</option>';
+  }).join("");
+}
+function acervoBox(kind,rs){
+  var c=CAT[kind],list=rs.slice().sort(SORTS[sortKey]);
+  var avg=rs.length?rs.reduce(function(s,a){return s+a.stars},0)/rs.length:0;
+  return '<div class="box"><div class="bar"><div><h2 class="sect" style="margin:0">'+c.many+'</h2><p class="count">'+rs.length+" "+(rs.length===1?c.one:c.ones)+(rs.length?" · média "+fmt(avg)+" de 5":"")+'</p></div>'+
+    '<div class="barr"><label class="sort">Ordenar<select class="sortsel" aria-label="Ordenar '+c.many.toLowerCase()+'">'+sortOpts()+'</select></label><button class="btn" type="button" data-act="'+c.add+'">'+c.lab+'</button></div></div>'+
+    (list.length?'<div class="grid">'+list.map(card).join("")+'</div>':'<p class="note" style="margin:6px 0 0">Nenhum '+c.one+' avaliado ainda.</p>')+'</div>';
+}
 function renderAcervo(){
   var n=stateNote();if(n)return n;
   var rs=R();
   if(!rs.length)return emptyHTML();
-  var list=rs.slice().sort(SORTS[sortKey]);
-  var avg=rs.reduce(function(s,a){return s+a.stars},0)/rs.length;
-  var opts=[["recent","Mais recentes"],["score","Mais estrelas"],["artist","Artista (A–Z)"],["year","Ano de lançamento"]].map(function(o){
-    return '<option value="'+o[0]+'"'+(o[0]===sortKey?" selected":"")+'>'+o[1]+'</option>';
-  }).join("");
-  return '<div class="box"><div class="bar"><p class="count">'+rs.length+(rs.length===1?" álbum":" álbuns")+" · média "+fmt(avg)+' de 5</p>'+
-    '<label class="sort">Ordenar<select id="sort">'+opts+'</select></label></div>'+
-    '<div class="grid">'+list.map(card).join("")+'</div></div>'+storageNote();
+  return acervoBox("album",ofKind(rs,"album"))+acervoBox("book",ofKind(rs,"book"))+storageNote();
 }
 function wishCard(a){
-  return '<div class="card wish" style="'+cardVars(a)+'">'+sleeveHTML(coverHTML(a))+
+  var book=a.kind==="book";
+  return '<div class="card wish'+(book?" isbook":"")+'" style="'+cardVars(a)+'">'+visualHTML(a)+
     '<div class="cm"><strong>'+esc(a.title)+'</strong><span>'+esc(a.artist)+(a.year?" · "+a.year:"")+'</span></div>'+
-    '<div class="wact"><button class="btn primary" type="button" data-act="rate" data-id="'+a.id+'">Já ouvi</button><button class="btn" type="button" data-act="unwish" data-id="'+a.id+'">Remover</button></div></div>';
+    '<div class="wact"><button class="btn primary" type="button" data-act="rate" data-id="'+a.id+'">'+(book?"Já li":"Já ouvi")+'</button><button class="btn" type="button" data-act="unwish" data-id="'+a.id+'">Remover</button></div></div>';
+}
+function wishBox(kind){
+  var c=CAT[kind],list=ofKind(wishes(),kind).sort(function(a,b){return b.createdAt-a.createdAt});
+  return '<div class="box"><div class="bar"><div><h2 class="sect" style="margin:0">'+c.many+'</h2><p class="count">'+list.length+" "+(list.length===1?c.one:c.ones)+' na lista</p></div>'+
+    '<button class="btn" type="button" data-act="'+(kind==="book"?"addwishbook":"addwish")+'">'+c.lab+'</button></div>'+
+    (list.length?'<div class="grid">'+list.map(wishCard).join("")+'</div>':'<p class="note" style="margin:6px 0 0">'+(kind==="book"?"Guarde aqui os livros que quer ler. Depois de ler, avalie com um clique em \"Já li\".":"Guarde aqui os álbuns que quer escutar. Depois de ouvir, avalie com um clique em \"Já ouvi\".")+'</p>')+'</div>';
 }
 function renderLista(){
   var n=stateNote();if(n)return n;
-  var list=wishes().sort(function(a,b){return b.createdAt-a.createdAt});
-  var head='<div class="pagehead"><div><h1>Na Lista</h1><p class="count">'+(list.length?list.length+(list.length===1?" álbum":" álbuns")+" para ouvir":"Discos que você quer ouvir um dia")+'</p></div>'+
-    '<button class="btn primary" type="button" data-act="addwish">Adicionar à lista</button></div>';
-  if(!list.length)return '<div class="box">'+head+'<p class="note" style="margin:8px 0">Sua lista está vazia. Guarde aqui os álbuns que quer escutar no futuro e, depois de ouvir, avalie com um clique em "Já ouvi".</p></div>';
-  return '<div class="box">'+head+'<div class="grid">'+list.map(wishCard).join("")+'</div></div>';
+  return '<div class="pagehead"><div><h1>Na Lista</h1><p class="count">O que você quer ouvir e ler um dia</p></div></div>'+wishBox("album")+wishBox("book");
 }
 function renderPerfil(){
   var n=stateNote();if(n)return n;
-  var rs=R(),pr=cfg.profile,nm=pr.name||"Seu perfil";
-  var avg=rs.length?rs.reduce(function(s,a){return s+a.stars},0)/rs.length:0;
-  var artists=new Set(rs.map(function(a){return norm(a.artist)})).size;
-  var fives=rs.filter(function(a){return a.stars>=4.5}).length;
+  var rs=R(),pr=cfg.profile,nm=pr.name||"Seu perfil",sz=pr.avSize,bh=pr.bnH;
   var av=pr.avatar?'<img src="'+pr.avatar+'" alt="">':esc(initials(pr.name||cfg.name));
   var hist="";
   for(var k=5;k>=1;k--){
     var c=rs.filter(function(a){return Math.ceil(a.stars)===k}).length;
     hist+='<div class="hrow"><span>'+k+' ★</span><div class="hbar"><i style="width:'+(rs.length?Math.round(c/rs.length*100):0)+'%"></i></div><span>'+c+'</span></div>';
   }
-  var list=rs.slice().sort(SORTS.recent);
-  return '<section class="prof"><div class="box profbox"><div class="banner">'+(pr.banner?'<img src="'+pr.banner+'" alt="">':"")+'</div>'+
-    '<div class="prof-row"><div class="prof-c"><div class="avatar">'+av+'</div><h1>'+esc(nm)+'</h1>'+
-    '<p>'+(pr.bio?esc(pr.bio):"Conte um pouco sobre você e o seu gosto musical.")+'</p><button class="btn" type="button" data-act="editprof">Editar perfil</button></div>'+
-    '<div class="prof-l">'+(rs.length?'<h2 class="sect">Como você avalia</h2><div class="hist">'+hist+'</div>':"")+'</div>'+
-    '<div class="prof-r"><div class="stats"><div class="stat"><b>'+rs.length+'</b><span>avaliados</span></div><div class="stat"><b>'+(rs.length?fmt(avg):"–")+'</b><span>média</span></div>'+
-    '<div class="stat"><b>'+artists+'</b><span>artistas</span></div><div class="stat"><b>'+fives+'</b><span>nota máxima</span></div><div class="stat"><b>'+wishes().length+'</b><span>na lista</span></div></div></div></div></div>'+
-    '<div class="box"><h2 class="sect">Álbuns avaliados</h2>'+(list.length?'<div class="grid">'+list.map(card).join("")+'</div>':'<p class="note" style="margin:0">Você ainda não avaliou nenhum álbum.</p>')+'</div></section>';
+  function cat(kind,title){
+    var list=ofKind(rs,kind).sort(SORTS.recent);
+    return '<div class="box"><h2 class="sect">'+title+'</h2>'+(list.length?'<div class="grid">'+list.map(card).join("")+'</div>':'<p class="note" style="margin:0">Nada por aqui ainda.</p>')+'</div>';
+  }
+  return '<section class="prof"><div class="box profbox"><div class="banner" style="height:'+bh+'px">'+(pr.banner?'<img src="'+pr.banner+'" alt="">':"")+'</div>'+
+    '<div class="prof-row"><div class="prof-c" style="margin-top:-'+Math.round(sz/2)+'px"><div class="avatar" style="width:'+sz+'px;height:'+sz+'px;font-size:'+Math.round(sz*.36)+'px">'+av+'</div><h1>'+esc(nm)+'</h1>'+
+    '<p>'+(pr.bio?esc(pr.bio):"Conte um pouco sobre você e o seu gosto.")+'</p><button class="btn" type="button" data-act="editprof">Editar perfil</button></div>'+
+    '<div class="prof-r">'+(rs.length?'<h2 class="sect">Como você avalia</h2><div class="hist">'+hist+'</div>':"")+'</div></div></div>'+
+    cat("album","Álbuns avaliados")+cat("book","Livros avaliados")+'</section>';
 }
 function paragraphs(t){
   return t.split(/\n{2,}/).filter(function(p){return p.trim()}).map(function(p){return '<p>'+esc(p.trim()).replace(/\n/g,"<br>")+'</p>'}).join("");
@@ -904,17 +979,17 @@ function paragraphs(t){
 function renderAlbum(){
   var n=stateNote();if(n)return n;
   var a=albums.find(function(x){return x.id===albumId});
-  if(!a||a.wish){resetTint();return '<p class="note">Esse álbum não está no acervo. <a href="#acervo">Voltar ao acervo</a></p>'}
+  if(!a||a.wish){resetTint();return '<p class="note">Esse item não está no acervo. <a href="#acervo">Voltar ao acervo</a></p>'}
   tintFor(a);
-  var p=paletteOf(a);
+  var book=a.kind==="book";
   return '<article class="album"><a class="back" href="#acervo">← Acervo</a><div class="album-grid">'+
-    '<div class="album-cover" style="'+cardVars(a)+'">'+sleeveHTML(coverHTML(a))+'</div>'+
-    '<div class="album-body"><p class="kicker">Álbum'+(a.year?" · "+a.year:"")+'</p>'+
+    '<div class="album-cover" style="'+cardVars(a)+'">'+visualHTML(a)+'</div>'+
+    '<div class="album-body"><p class="kicker">'+(book?"Livro":"Álbum")+(a.year?" · "+a.year:"")+'</p>'+
     '<h1>'+esc(a.title)+'</h1><p class="by">'+esc(a.artist)+'</p>'+
     '<div class="rating">'+starsHTML(a.stars,a,"big")+'<span class="num">'+fmt(a.stars)+'</span><span class="of">/ 5</span></div>'+
     '<div class="review">'+(a.review.trim()?paragraphs(a.review):'<p class="note" style="margin:0">Sem resenha por enquanto.</p>')+'</div>'+
-    (a.favorites.trim()?'<h2>Faixas favoritas</h2><p style="margin:0">'+esc(a.favorites)+'</p>':"")+
-    (a.listenedAt?'<p class="meta">Ouvido em '+esc(dlabel(a.listenedAt))+'</p>':"")+
+    (a.favorites.trim()?'<h2>'+(book?"Trechos favoritos":"Faixas favoritas")+'</h2><p style="margin:0">'+esc(a.favorites)+'</p>':"")+
+    (a.listenedAt?'<p class="meta">'+(book?"Lido em ":"Ouvido em ")+esc(dlabel(a.listenedAt))+'</p>':"")+
     '<div class="rowbtns"><button class="btn" type="button" data-act="edit" data-id="'+a.id+'">Editar</button><button class="btn danger" type="button" data-act="del" data-id="'+a.id+'">Excluir</button></div>'+
     '</div></div></article>';
 }
@@ -922,8 +997,8 @@ function renderAlbum(){
 /* pesquisa */
 function searchShell(){
   return '<section class="search box"><label class="sr" for="q">Pesquisar</label>'+
-    '<input id="q" type="search" placeholder="Álbum, artista, ano ou trecho da resenha" autocomplete="off">'+
-    '<div class="filters"><div class="frow"><label>Década<select id="decade"></select></label>'+
+    '<input id="q" type="search" placeholder="Título, artista ou autor, ano ou trecho da resenha" autocomplete="off">'+
+    '<div class="filters"><div class="frow"><label>Tipo<select id="kind"><option value="">Todos</option><option value="album">Álbuns</option><option value="book">Livros</option></select></label><label>Década<select id="decade"></select></label>'+
     '<label>Mínimo de estrelas <b id="minv">0,0</b><input id="min" type="range" min="0" max="5" step="0.5" value="0"></label></div></div>'+
     '<p id="rcount" class="count"></p><div id="results" class="results"></div></section>';
 }
@@ -937,6 +1012,7 @@ function filtered(){
   var terms=norm(S.q.trim()).split(/\s+/).filter(Boolean);
   return R().filter(function(a){
     if(a.stars<S.min)return false;
+    if(S.kind&&a.kind!==S.kind)return false;
     if(S.decade&&!(a.year&&Math.floor(a.year/10)*10===Number(S.decade)))return false;
     if(terms.length){
       var hay=norm([a.title,a.artist,a.year||"",a.review,a.favorites].join(" "));
@@ -950,8 +1026,8 @@ function updateResults(){
   $("#minv").textContent=fmt(S.min);
   $("#rcount").textContent=list.length+(list.length===1?" resultado":" resultados");
   $("#results").innerHTML=list.map(function(a){
-    return '<a class="rc" href="#album-'+a.id+'"><div class="cover">'+coverHTML(a)+'</div><div class="rc-main"><strong>'+esc(a.title)+'</strong><span>'+esc(a.artist)+(a.year?" · "+a.year:"")+'</span></div>'+starsHTML(a.stars,a)+'</a>';
-  }).join("")||'<p class="note" style="margin:16px 10px">Nenhum álbum encontrado com esses filtros.</p>';
+    return '<a class="rc" href="#album-'+a.id+'"><div class="cover">'+coverHTML(a)+'</div><div class="rc-main"><strong>'+esc(a.title)+'</strong><span>'+esc(a.artist)+(a.year?" · "+a.year:"")+(a.kind==="book"?" · Livro":"")+'</span></div>'+starsHTML(a.stars,a)+'</a>';
+  }).join("")||'<p class="note" style="margin:16px 10px">Nada encontrado com esses filtros.</p>';
 }
 function refreshPages(){
   if(view==="pesquisar"&&$("#results"))updateResults();
@@ -983,7 +1059,7 @@ function render(){
     var n=stateNote();
     if(n||!R().length){el.innerHTML=n||emptyHTML()}
     else{
-      if(!$("#q")){el.innerHTML=searchShell();$("#q").value=S.q;$("#min").value=S.min}
+      if(!$("#q")){el.innerHTML=searchShell();$("#q").value=S.q;$("#min").value=S.min;$("#kind").value=S.kind}
       updateFilters();updateResults();
     }
   }
@@ -1003,26 +1079,27 @@ function closePanel(){
   if(lastFocus&&lastFocus.focus&&document.contains(lastFocus))lastFocus.focus();
 }
 
-function openForm(a,wishMode){
+function openForm(a,wishMode,kind){
   var wish=!!wishMode,hw=wish?" hidden":"";
+  var book=a?a.kind==="book":kind==="book",nn=book?"livro":"álbum";
   var st={vc:a&&a.vc?Object.assign({},a.vc):null,cover:a?a.cover:null,h:a?a.h:null,sn:a?a.sn:null,as:a?a.as:null,sc:a?a.sc:null,scm:a?(a.scm?Object.assign({},a.scm):null):null};
   var rating=a&&!a.wish?a.stars:4;
   var yr=new Date().getFullYear()+1;
-  var html='<form id="albumForm" novalidate><h2>'+(wish?"Adicionar à lista":(a&&a.wish?"Avaliar álbum":(a?"Editar álbum":"Novo álbum")))+'</h2>'+
-    '<div class="fgrid"><div class="coverpick" id="coverpick" tabindex="0" role="button" aria-label="Escolher capa"></div><div>'+
-    '<label>Título<input id="f-title" autocomplete="off" required'+(a?"":' placeholder="Comece a digitar o nome do álbum…"')+'></label>'+
-    '<label>Artista<input id="f-artist" autocomplete="off" required></label></div></div>'+
-    (a?"":'<div class="mbbox" id="mbbox" hidden><p class="mbstat" id="mbstat" aria-live="polite"></p><div class="mbres" id="mbres" role="listbox" aria-label="Álbuns encontrados"></div></div>')+
+  var html='<form id="albumForm" novalidate><h2>'+(wish?"Adicionar "+nn+" à lista":(a&&a.wish?"Avaliar "+nn:(a?"Editar "+nn:(book?"Novo livro":"Novo álbum"))))+'</h2>'+
+    '<div class="fgrid"><div class="coverpick" id="coverpick" tabindex="0" role="button" aria-label="Escolher capa"'+(book?' style="aspect-ratio:2/3"':"")+'></div><div>'+
+    '<label>Título<input id="f-title" autocomplete="off" required'+(a?"":' placeholder="Comece a digitar o nome do '+nn+'…"')+'></label>'+
+    '<label>'+(book?"Autor":"Artista")+'<input id="f-artist" autocomplete="off" required></label></div></div>'+
+    (a?"":'<div class="mbbox" id="mbbox" hidden><p class="mbstat" id="mbstat" aria-live="polite"></p><div class="mbres" id="mbres" role="listbox" aria-label="Resultados"></div></div>')+
     '<div class="two"><label>Ano<input id="f-year" inputmode="numeric" maxlength="4" autocomplete="off"></label>'+
-    '<label'+hw+'>Ouvido em<input id="f-date" type="date"></label></div>'+
+    '<label'+hw+'>'+(book?"Lido em":"Ouvido em")+'<input id="f-date" type="date"></label></div>'+
     '<div class="rate"'+hw+'><span class="lbl">Nota</span><div class="srow">'+
       '<div class="picker" id="f-stars" tabindex="0" role="slider" aria-label="Nota em estrelas" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0">'+
         '<i class="star"><b></b></i><i class="star"><b></b></i><i class="star"><b></b></i><i class="star"><b></b></i><i class="star"><b></b></i></div>'+
       '<span class="sval" id="f-sval"></span></div></div>'+
     '<div class="cfgblock"'+hw+'><div id="starCtl"></div></div>'+
-    '<div class="cfgblock" id="vhost"><span class="vinyl pv" aria-hidden="true"></span><div id="vinylCtl"></div></div>'+
+    '<div class="cfgblock" id="vhost"><span class="'+(book?"pgprev":"vinyl pv")+'" aria-hidden="true"></span><div id="vinylCtl"></div></div>'+
     '<label'+hw+'>Resenha<textarea id="f-review" rows="5"></textarea></label>'+
-    '<label'+hw+'>Faixas favoritas<input id="f-fav" autocomplete="off"></label>'+
+    '<label'+hw+'>'+(book?"Trechos favoritos":"Faixas favoritas")+'<input id="f-fav" autocomplete="off"></label>'+
     '<p class="err" id="ferr" role="alert"></p>'+
     '<div class="btns"><button type="button" class="btn" data-act="close">Cancelar</button><button type="submit" class="btn primary">Salvar</button></div>'+
     '<input id="f-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden></form>';
@@ -1041,7 +1118,7 @@ function openForm(a,wishMode){
     function applyCover(r){st.cover=r.cover;st.h=r.h;st.sn=r.sn;st.as=r.as;st.sc=r.sc;drawCover();refreshCtl()}
     function pickFile(f){
       if(!f||!/^image\//.test(f.type)){q("#ferr").textContent="Escolha um arquivo de imagem (JPG, PNG, WebP ou GIF).";return}
-      processCover(f).then(function(r){applyCover(r);q("#ferr").textContent=""}).catch(function(){q("#ferr").textContent="Não foi possível ler essa imagem."});
+      processCover(f,book).then(function(r){applyCover(r);q("#ferr").textContent=""}).catch(function(){q("#ferr").textContent="Não foi possível ler essa imagem."});
     }
     var cp=q("#coverpick");
     cp.addEventListener("click",function(){q("#f-file").click()});
@@ -1081,14 +1158,14 @@ function openForm(a,wishMode){
     /* cor das estrelas e do centro do disco (deste álbum) */
     var starsCtl=null,vinylCtl=null;
     function autoStar(){return cfg.stars==="gold"||!st.sc?adj(GOLD):adj(st.sc)}
-    function autoVinyl(){return cfg.vinyl||{h:st.h!=null?st.h:250,s:68,l:60}}
+    function autoVinyl(){return book?(cfg.pages||PAPER):(cfg.vinyl||{h:st.h!=null?st.h:250,s:68,l:60})}
     function paintColor(){
       pk.setAttribute("style",starVars(st.scm||autoStar()));
-      q("#vhost").style.setProperty("--vc",hslCss(st.vc||autoVinyl()));
+      q("#vhost").style.setProperty(book?"--pg":"--vc",hslCss(st.vc||autoVinyl()));
     }
     function refreshCtl(){paintColor();if(starsCtl)starsCtl.refresh();if(vinylCtl)vinylCtl.refresh()}
     starsCtl=colorCtl(q("#starCtl"),{title:"Cor das estrelas",autoLabel:"Da capa",lmin:25,lmax:80,get:function(){return st.scm},set:function(c){st.scm=c;paintColor()},auto:autoStar});
-    vinylCtl=colorCtl(q("#vinylCtl"),{title:"Cor do centro do disco",autoLabel:"Da capa",lmin:25,lmax:80,get:function(){return st.vc},set:function(c){st.vc=c;paintColor()},auto:autoVinyl});
+    vinylCtl=colorCtl(q("#vinylCtl"),{title:book?"Cor das folhas":"Cor do centro do disco",autoLabel:book?"Papel padrão":"Da capa",lmin:book?20:25,lmax:book?97:80,get:function(){return st.vc},set:function(c){st.vc=c;paintColor()},auto:autoVinyl});
     paintColor();setRating(rating);drawCover();
 
     /* sugestões do MusicBrainz enquanto digita (só ao adicionar) */
@@ -1100,13 +1177,13 @@ function openForm(a,wishMode){
         var t=q("#f-title").value.trim(),ar=q("#f-artist").value.trim();
         if(t.length<2&&ar.length<3){acHide();return}
         var id=++acReq;if(acCtl)acCtl.abort();acCtl=new AbortController();
-        box.hidden=false;stat.textContent="Buscando no MusicBrainz…";
-        searchMB(t,ar,acCtl.signal).then(function(list){
+        box.hidden=false;stat.textContent="Buscando no "+(book?"Google Livros":"MusicBrainz")+"…";
+        (book?searchBooks:searchMB)(t,ar,acCtl.signal).then(function(list){
           if(id!==acReq)return;
           mbList=list;
-          stat.textContent=list.length?"Escolha um álbum para preencher tudo de uma vez:":"Nenhum álbum encontrado. Continue digitando ou preencha manualmente.";
+          stat.textContent=list.length?"Escolha um "+nn+" para preencher tudo de uma vez:":"Nenhum "+nn+" encontrado. Continue digitando ou preencha manualmente.";
           res.innerHTML=list.map(function(r,i){
-            return '<button type="button" class="mbrow" role="option" data-i="'+i+'"><img src="https://coverartarchive.org/release-group/'+r.id+'/front-250" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">'+
+            return '<button type="button" class="mbrow" role="option" data-i="'+i+'"><img src="'+esc(r.img)+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">'+
               '<div><strong>'+esc(r.title)+'</strong><span>'+esc(r.artist)+(r.year?" · "+r.year:"")+(r.extra?" · "+esc(r.extra):"")+'</span></div></button>';
           }).join("");
         }).catch(function(e){
@@ -1136,8 +1213,8 @@ function openForm(a,wishMode){
         q("#f-title").value=r.title;q("#f-artist").value=r.artist;
         if(r.year)q("#f-year").value=r.year;
         res.innerHTML="";stat.textContent="Baixando a capa…";q("#ferr").textContent="";
-        fetchCover(r.id).then(function(x){applyCover(x);acHide()}).catch(function(){
-          stat.textContent="Não encontrei a capa desse álbum. Escolha uma imagem do seu computador.";
+        (book?fetchBookCover(r):fetchCover(r.id)).then(function(x){applyCover(x);acHide()}).catch(function(){
+          stat.textContent="Não encontrei a capa desse "+nn+". Escolha uma imagem do seu computador.";
         });
       });
     }
@@ -1145,16 +1222,16 @@ function openForm(a,wishMode){
     q("#albumForm").addEventListener("submit",function(e){
       e.preventDefault();
       var title=q("#f-title").value.trim(),artist=q("#f-artist").value.trim(),err=q("#ferr");
-      if(!title||!artist){err.textContent="Informe o título e o artista.";return}
+      if(!title||!artist){err.textContent="Informe o título e o "+(book?"autor":"artista")+".";return}
       var ys=q("#f-year").value.trim(),year=null;
-      if(ys){year=Number(ys);if(!/^\d{4}$/.test(ys)||year<1900||year>yr){err.textContent="Use um ano com quatro dígitos, como 1997.";return}}
+      if(ys){year=Number(ys);if(!/^\d{4}$/.test(ys)||year<(book?1000:1900)||year>yr){err.textContent="Use um ano com quatro dígitos, como 1997.";return}}
       var now=Date.now();
-      var rec={id:a?a.id:newId(),title:title,artist:artist,year:year,genres:a?a.genres:[],stars:wish?0:rating,wish:wish,
+      var rec={id:a?a.id:newId(),kind:book?"book":"album",title:title,artist:artist,year:year,genres:a?a.genres:[],stars:wish?0:rating,wish:wish,
         review:q("#f-review").value.trim(),favorites:q("#f-fav").value.trim(),listenedAt:wish?"":(q("#f-date").value||""),
         cover:st.cover,h:st.h,sn:st.sn,as:st.as,sc:st.sc,scm:st.scm,vc:st.vc,createdAt:a?a.createdAt:now,updatedAt:now};
       var btn=q("button[type=submit]");btn.disabled=true;err.textContent="";
       persistAlbum(rec).then(function(){
-        closePanel();toast(wish?"Adicionado à lista.":"Álbum salvo.");
+        closePanel();toast(wish?"Adicionado à lista.":(book?"Livro salvo.":"Álbum salvo."));
         if(!wish&&(!a||a.wish))location.hash="album-"+rec.id;
       }).catch(function(e2){err.textContent=errMsg(e2);btn.disabled=false});
     });
@@ -1170,18 +1247,27 @@ function cropImg(file,w,h,q){
   });
 }
 function openProfile(){
-  var pr=cfg.profile,av=pr.avatar,bn=pr.banner;
+  var pr=cfg.profile,av=pr.avatar,bn=pr.banner,avS=pr.avSize,bnh=pr.bnH;
   var html='<form id="profForm" novalidate><h2>Editar perfil</h2>'+
     '<span class="lbl">Banner</span><div class="bannerpick" id="bnpick" tabindex="0" role="button" aria-label="Escolher banner"></div>'+
     '<button type="button" class="linkbtn" id="bnrm" hidden>Remover banner</button>'+
+    '<div class="slrow"><label for="p-bh" style="margin:0">Altura do banner</label><input id="p-bh" type="range" min="100" max="280" step="5"><b id="p-bhv"></b></div>'+
     '<div class="fgrid" style="margin-top:16px"><div class="coverpick" id="avpick" tabindex="0" role="button" aria-label="Escolher foto" style="border-radius:50%"></div>'+
     '<div><label>Nome<input id="p-name" maxlength="40" autocomplete="off"></label></div></div>'+
+    '<div class="slrow"><label for="p-as" style="margin:0">Tamanho da foto</label><input id="p-as" type="range" min="72" max="180" step="2"><b id="p-asv"></b></div>'+
     '<label>Sobre você<textarea id="p-bio" rows="3" maxlength="240"></textarea></label><p class="err" id="perr" role="alert"></p>'+
     '<div class="btns"><button type="button" class="btn" data-act="close">Cancelar</button><button type="submit" class="btn primary">Salvar</button></div>'+
     '<input id="p-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden><input id="b-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden></form>';
   openPanel(html,function(o){
     var q=function(s){return o.querySelector(s)};
     q("#p-name").value=pr.name;q("#p-bio").value=pr.bio;
+    var bhI=q("#p-bh"),asI=q("#p-as");bhI.value=bnh;asI.value=avS;
+    function sz(){
+      bnh=Number(bhI.value);avS=Number(asI.value);
+      q("#p-bhv").textContent=bnh+"px";q("#p-asv").textContent=avS+"px";
+      var b=q("#bnpick");b.style.aspectRatio="auto";b.style.height=Math.round(bnh*.45)+"px";
+    }
+    bhI.addEventListener("input",sz);asI.addEventListener("input",sz);sz();
     function draw(){
       var p=q("#avpick");p.innerHTML="";
       if(av){var im=document.createElement("img");im.alt="Foto";im.src=av;p.appendChild(im)}else p.textContent="Adicionar foto";
@@ -1199,7 +1285,7 @@ function openProfile(){
       cropImg(f,1200,300,.8).then(function(u){bn=u;draw()}).catch(function(){q("#perr").textContent="Não foi possível ler essa imagem."})});
     q("#profForm").addEventListener("submit",function(e){
       e.preventDefault();
-      cfg.profile={name:q("#p-name").value.trim(),bio:q("#p-bio").value.trim(),avatar:av,banner:bn};
+      cfg.profile={name:q("#p-name").value.trim(),bio:q("#p-bio").value.trim(),avatar:av,banner:bn,avSize:avS,bnH:bnh};
       persistCfg().then(function(){closePanel();render();toast("Perfil salvo.")}).catch(function(er){q("#perr").textContent=errMsg(er)});
     });
   });
@@ -1234,7 +1320,7 @@ function fillCfg(){
       '<div class="cfgblock"><div class="slrow" style="margin:0"><label for="cfgInt" style="margin:0">Intensidade</label><input id="cfgInt" type="range" min="30" max="130" step="5"><b id="cfgIntV"></b></div>'+
       '<div class="slrow"><label for="cfgLit" style="margin:0">Brilho</label><input id="cfgLit" type="range" min="-20" max="20" step="1"><b id="cfgLitV"></b></div>'+
       '<div class="prev" id="starPrev"></div><p>A cor escolhida em um álbum tem prioridade.</p></div>')+
-    sec("vi","Disco de vinil",'<div class="cfgblock"><div id="vinylGlobal"></div><p>Vale para os discos sem cor própria.</p></div>')+
+    sec("vi","Discos e livros",'<div class="cfgblock"><div id="vinylGlobal"></div><p>Vale para os discos sem cor própria.</p></div><div class="cfgblock"><div id="pagesGlobal"></div><p>Vale para os livros sem cor própria.</p></div>')+
     sec("do","Doodles do fundo",
       '<div class="cfgblock"><span>Desenhos</span>'+seg("doodle",[["true","Mostrar"],["false","Ocultar"]])+'</div>'+
       '<div class="cfgblock"><div id="dCtl"></div></div>'+
@@ -1248,6 +1334,7 @@ function fillCfg(){
   refreshStarPrev();
   var persist=function(final){if(final)persistCfg().catch(function(e){toast(errMsg(e))})};
   colorCtl($("#vinylGlobal"),{title:"Cor do centro dos discos",autoLabel:"Da capa",lmin:25,lmax:80,get:function(){return cfg.vinyl},set:function(c,f){cfg.vinyl=c;refreshPages();persist(f)},auto:function(){return {h:250,s:68,l:60}}});
+  colorCtl($("#pagesGlobal"),{title:"Cor das folhas dos livros",autoLabel:"Papel padrão",lmin:20,lmax:97,get:function(){return cfg.pages},set:function(c,f){cfg.pages=c;refreshPages();persist(f)},auto:function(){return PAPER}});
   colorCtl($("#bgCtl"),{title:"Cor do fundo",autoLabel:"Padrão",lmin:8,lmax:97,get:function(){return cfg.bgC},set:function(c,f){cfg.bgC=c;applyLook();persist(f)},auto:function(){return isDark()?{h:250,s:18,l:11}:{h:250,s:20,l:95}}});
   colorCtl($("#dCtl"),{title:"Cor dos doodles",autoLabel:"Da página",lmin:20,lmax:85,get:function(){return cfg.doodleC},set:function(c,f){cfg.doodleC=c;applyLook();persist(f)},auto:function(){return {h:250,s:55,l:isDark()?72:46}}});
   $("#dOp").value=cfg.doodleO;$("#dOpV").textContent=cfg.doodleO+"%";
@@ -1305,7 +1392,8 @@ document.addEventListener("click",function(e){
   if(e.target.id==="overlay"){closePanel();return}
   var t=e.target.closest("[data-act]");if(!t)return;
   var act=t.dataset.act;
-  if(act==="add")openForm(null);
+  if(act==="add")openForm(null,false,"album");
+  else if(act==="addbook")openForm(null,false,"book");
   else if(act==="edit"){var a=albums.find(function(x){return x.id===t.dataset.id});if(a)openForm(a)}
   else if(act==="del"){
     if(!t.dataset.armed){
@@ -1315,7 +1403,8 @@ document.addEventListener("click",function(e){
       removeAlbum(t.dataset.id).then(function(){location.hash="acervo";toast("Álbum excluído.")}).catch(function(er){toast(errMsg(er))});
     }
   }
-  else if(act==="addwish")openForm(null,true);
+  else if(act==="addwish")openForm(null,true,"album");
+  else if(act==="addwishbook")openForm(null,true,"book");
   else if(act==="rate"){var w=albums.find(function(x){return x.id===t.dataset.id});if(w)openForm(w)}
   else if(act==="unwish"){removeAlbum(t.dataset.id).then(function(){toast("Removido da lista.")}).catch(function(er){toast(errMsg(er))})}
   else if(act==="editprof")openProfile();
@@ -1338,7 +1427,8 @@ document.addEventListener("input",function(e){
 });
 document.addEventListener("change",function(e){
   var id=e.target.id;
-  if(id==="sort"){sortKey=e.target.value;render()}
+  if(e.target.classList&&e.target.classList.contains("sortsel")){sortKey=e.target.value;render()}
+  else if(id==="kind"){S.kind=e.target.value;updateResults()}
   else if(id==="decade"){S.decade=e.target.value;updateResults()}
   else if(id==="dOp"){persistCfg().catch(function(er){toast(errMsg(er))})}
   else if(id==="cfgName"){setCfg("name",e.target.value.trim()||DEFAULTS.name)}
@@ -1373,6 +1463,7 @@ function mergeCfg(d){
   else cfg.custom=null;
   if(cfg.accent==="fixed"&&!cfg.custom)cfg.custom={h:numIn(d&&d.hue,0,360)==null?250:Number(d.hue),s:55};
   cfg.vinyl=okHSL(cfg.vinyl,25,80);
+  cfg.pages=okHSL(cfg.pages,20,97);
   cfg.bgC=okHSL(cfg.bgC,8,97);
   cfg.doodleC=okHSL(cfg.doodleC,20,85);
   cfg.doodle=cfg.doodle!==false;
@@ -1381,7 +1472,8 @@ function mergeCfg(d){
   var IMG=/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/;
   cfg.profile={name:String(p.name||"").slice(0,40),bio:String(p.bio||"").slice(0,240),
     avatar:typeof p.avatar==="string"&&p.avatar.length<400000&&IMG.test(p.avatar)?p.avatar:null,
-    banner:typeof p.banner==="string"&&p.banner.length<900000&&IMG.test(p.banner)?p.banner:null};
+    banner:typeof p.banner==="string"&&p.banner.length<900000&&IMG.test(p.banner)?p.banner:null,
+    avSize:clamp(Math.round(Number(p.avSize)||108),72,180),bnH:clamp(Math.round(Number(p.bnH)||170),100,280)};
   cfg.name=String(cfg.name||DEFAULTS.name).slice(0,40);
   if(cfg.name==="Discoteca")cfg.name=DEFAULTS.name;
 }
