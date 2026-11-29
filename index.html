@@ -851,38 +851,40 @@ function fetchCover(id){
   }).then(processCover);
 }
 
-/* ---------- Google Livros: busca rápida e ampla, com capa pela própria API ---------- */
-function safeImg(u){u=String(u).replace(/^http:/,"https:").replace(/&edge=curl/,"");return /^https:\/\/books\.google\.com\//.test(u)?u:""}
+/* ---------- Open Library: busca de livros sem chave e com capas liberadas ---------- */
 function searchBooks(t,ar,signal){
-  var words=function(s){return String(s||"").trim().split(/\s+/).filter(Boolean)};
-  var q=words(t).concat(words(ar).map(function(w){return "inauthor:"+w})).join(" ");
-  var url="https://www.googleapis.com/books/v1/volumes?q="+encodeURIComponent(q)+"&printType=books&maxResults=14&fields="+encodeURIComponent("items(id,volumeInfo(title,authors,publishedDate,imageLinks,industryIdentifiers))");
+  var words=String(t||"").trim().split(/\s+/).filter(Boolean);
+  var q=words.map(function(w,i){return (i===words.length-1&&w.length>=2)?w+"*":w}).join(" ");
+  var url="https://openlibrary.org/search.json?limit=14&fields="+encodeURIComponent("key,title,author_name,first_publish_year,cover_i,isbn")+
+    (q?"&q="+encodeURIComponent(q):"")+(String(ar||"").trim()?"&author="+encodeURIComponent(String(ar).trim()):"");
   return fetch(url,{signal:signal}).then(function(r){
-    if(r.status===429||r.status===503)throw new Error("O Google Livros está ocupado. Continue digitando que a busca tenta de novo.");
-    if(!r.ok)throw new Error("O Google Livros não respondeu. Preencha manualmente.");
+    if(r.status===429||r.status===503)throw new Error("O Open Library está ocupado. Continue digitando que a busca tenta de novo.");
+    if(!r.ok)throw new Error("O Open Library não respondeu. Preencha manualmente.");
     return r.json();
   },function(err){
     if(err&&err.name==="AbortError")throw err;
-    throw new Error("Sem conexão com o Google Livros. Preencha manualmente.");
+    throw new Error("Sem conexão com o Open Library. Preencha manualmente.");
   }).then(function(d){
     var seen={};
-    return (d.items||[]).filter(function(it){return it&&it.id&&it.volumeInfo&&it.volumeInfo.title}).map(function(it){
-      var v=it.volumeInfo,im=v.imageLinks||{},ids=v.industryIdentifiers||[];
-      var isbn=(ids.filter(function(x){return x.type==="ISBN_13"})[0]||ids[0]||{}).identifier||"";
-      return {id:String(it.id).replace(/[^A-Za-z0-9_-]/g,""),title:String(v.title),artist:(v.authors||[]).join(", "),
-        year:String(v.publishedDate||"").slice(0,4),extra:"",img:safeImg(im.thumbnail||im.smallThumbnail||""),isbn:String(isbn).replace(/[^0-9Xx]/g,"")};
+    return (d.docs||[]).filter(function(x){return x&&x.key&&x.title}).map(function(x){
+      var cid=Number(x.cover_i)>0?String(Math.floor(Number(x.cover_i))):"";
+      var isbn=(x.isbn||[]).filter(function(v){return /^\d{13}$/.test(v)})[0]||(x.isbn||[])[0]||"";
+      return {id:String(x.key).replace(/[^A-Za-z0-9_\/]/g,""),title:String(x.title),artist:(x.author_name||[]).slice(0,2).join(", "),
+        year:x.first_publish_year?String(x.first_publish_year):"",extra:"",
+        img:cid?"https://covers.openlibrary.org/b/id/"+cid+"-M.jpg":"",big:cid?"https://covers.openlibrary.org/b/id/"+cid+"-L.jpg":"",
+        isbn:String(isbn).replace(/[^0-9Xx]/g,"")};
     }).filter(function(r){var k=norm(r.title+"|"+r.artist);if(seen[k])return false;seen[k]=1;return true}).slice(0,8);
   });
 }
-/* tenta a capa do Google Livros e, se o navegador bloquear, a do Open Library pelo ISBN */
+/* baixa a capa pelo id da capa ou, se faltar, pelo ISBN */
 function fetchBookCover(r){
   var urls=[];
-  if(r.img){urls.push(r.img.replace(/zoom=\d/,"zoom=2"));urls.push(r.img)}
+  if(r.big)urls.push(r.big+"?default=false");
   if(r.isbn)urls.push("https://covers.openlibrary.org/b/isbn/"+r.isbn+"-L.jpg?default=false");
   var i=0;
   function next(){
     if(i>=urls.length)return Promise.reject(new Error("sem capa"));
-    return fetch(urls[i++]).then(function(x){if(!x.ok)throw 0;return x.blob()}).then(function(b){if(b.size<2500)throw 0;return processCover(b,true)}).catch(next);
+    return fetch(urls[i++]).then(function(x){if(!x.ok)throw 0;return x.blob()}).then(function(b){if(b.size<2000)throw 0;return processCover(b,true)}).catch(next);
   }
   return next();
 }
@@ -1177,7 +1179,7 @@ function openForm(a,wishMode,kind){
         var t=q("#f-title").value.trim(),ar=q("#f-artist").value.trim();
         if(t.length<2&&ar.length<3){acHide();return}
         var id=++acReq;if(acCtl)acCtl.abort();acCtl=new AbortController();
-        box.hidden=false;stat.textContent="Buscando no "+(book?"Google Livros":"MusicBrainz")+"…";
+        box.hidden=false;stat.textContent="Buscando no "+(book?"Open Library":"MusicBrainz")+"…";
         (book?searchBooks:searchMB)(t,ar,acCtl.signal).then(function(list){
           if(id!==acReq)return;
           mbList=list;
